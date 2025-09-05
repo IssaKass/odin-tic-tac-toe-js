@@ -16,9 +16,27 @@
 		<h1>Tic Tac Toe</h1>
 		<div id="gameboard"></div>
 		<div id="controls">
-			<button id="restart">Restart</button>
 			<p id="message"></p>
+			<button id="start-game">Start New Game</button>
+			<button id="restart">New Round</button>
 		</div>
+
+		<dialog id="form-modal">
+			<form class="form" method="dialog">
+				<div class="form-control">
+					<label for="x">(X) First player name:</label>
+					<input id="x" type="text" />
+				</div>
+				<div class="form-control">
+					<label for="o">(O) Second player name:</label>
+					<input id="o" type="text" />
+				</div>
+				<div class="form-actions">
+					<button id="close-modal">Cancel</button>
+					<button id="submit-form" type="submit">Save</button>
+				</div>
+			</form>
+		</dialog>
 
 		<script src="main.js"></script>
 	</body>

@@ -1,8 +1,23 @@
+* {
+	box-sizing: border-box;
+}
+
 body {
 	font-family: "Indie Flower", cursive;
 	background-image: url("./assets/black-chalk.jpg");
 	color: white;
 	user-select: none;
+}
+
+input {
+	font-family: "Indie Flower", cursive;
+}
+
+button {
+	font-family: inherit;
+	cursor: pointer;
+	border: none;
+	outline: none;
 }
 
 h1 {
@@ -17,6 +32,11 @@ h1 {
 	margin: 20px auto;
 	width: max-content;
 	border: 1px solid white;
+}
+
+#gameboard.inactive {
+	opacity: 0.2;
+	pointer-events: none;
 }
 
 .cell {
@@ -44,22 +64,77 @@ h1 {
 
 #controls {
 	display: flex;
-	flex-direction: column-reverse;
+	flex-direction: column;
 	align-items: center;
 	justify-content: center;
+	gap: 20px;
 }
 
-#restart {
-	font-family: inherit;
+#controls button {
 	font-size: 1.5em;
-	cursor: pointer;
-	padding: 0.2em 0.5em;
+	width: 10em;
+	padding-block: 0.25em;
+	background-color: white;
 }
 
-#restart:disabled {
+#controls button:hover {
+	background-color: hsl(0, 0%, 90%);
+}
+
+#controls button:disabled {
 	cursor: not-allowed;
 }
 
 #message {
 	font-size: 2em;
+}
+
+#form-modal {
+	background-color: white;
+	box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+	max-width: 500px;
+	width: 100%;
+}
+
+.form {
+	display: grid;
+	gap: 2em;
+}
+
+.form-control {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.form-control label {
+	font-size: 1.5em;
+	font-weight: bold;
+}
+
+.form-control input {
+	font-size: 1.2em;
+	padding-block: 0.5em;
+	outline: none;
+	border: none;
+	border-bottom: 1px solid black;
+}
+
+.form-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.5em;
+}
+
+.form-actions button {
+	padding: 0.2em 0.5em;
+	font-size: 1.1em;
+	background-color: hsl(0, 0%, 25%);
+	color: white;
+	font-weight: bold;
+}
+
+#form-modal::backdrop {
+	backdrop-filter: blur(4px);
 }

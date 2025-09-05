@@ -1,3 +1,4 @@
+// ====================== Gameboard Module ======================
 const Gameboard = (function () {
 	const ROWS = 3;
 	const COLS = 3;
@@ -9,14 +10,6 @@ const Gameboard = (function () {
 
 	const getBoard = () => board;
 
-	const printBoard = () => {
-		board.forEach((row, i) => {
-			const displayRow = row.map((cell) => (cell === "" ? " " : cell));
-			console.log(` ${displayRow[0]} | ${displayRow[1]} | ${displayRow[2]} `);
-			if (i < ROWS - 1) console.log("---+---+---");
-		});
-	};
-
 	const placeMarker = (row, col, marker) => {
 		if (board[row][col] !== "") return false;
 		board[row][col] = marker;
@@ -25,26 +18,20 @@ const Gameboard = (function () {
 
 	initializeBoard();
 
-	return {
-		getBoard,
-		printBoard,
-		placeMarker,
-		resetBoard: initializeBoard,
-	};
+	return { getBoard, placeMarker, resetBoard: initializeBoard };
 })();
 
+// ====================== Gameboard Module ======================
 const createPlayer = (name, marker) => ({ name, marker });
 
+// ====================== Game Controller ======================
 const GameController = (function () {
 	let players = [];
 	let currentPlayerIndex = 0;
 	let gameOver = false;
 	let winningCells = [];
 
-	const initialize = (
-		playerOneName = "Player 1",
-		playerTwoName = "Player 2"
-	) => {
+	const initialize = (playerOneName, playerTwoName) => {
 		players = [
 			createPlayer(playerOneName, "X"),
 			createPlayer(playerTwoName, "O"),
@@ -86,54 +73,45 @@ const GameController = (function () {
 	};
 
 	const checkWinner = (board, marker) => {
-		// Rows
+		// Rows & Columns
 		for (let i = 0; i < 3; i++) {
-			if (board[i].every((cell) => cell === marker)) {
+			if (board[i].every((cell) => cell === marker))
 				return [
 					[i, 0],
 					[i, 1],
 					[i, 2],
 				];
-			}
-
-			// Columns
-			for (let i = 0; i < 3; i++) {
-				if (board.every((row) => row[i] === marker)) {
-					return [
-						[0, i],
-						[1, i],
-						[2, i],
-					];
-				}
-			}
-
-			// Diagonals
-			if (
-				board[0][0] === marker &&
-				board[1][1] === marker &&
-				board[2][2] === marker
-			) {
+			if (board.every((row) => row[i] === marker))
 				return [
-					[0, 0],
-					[1, 1],
-					[2, 2],
+					[0, i],
+					[1, i],
+					[2, i],
 				];
-			}
-
-			if (
-				board[0][2] === marker &&
-				board[1][1] === marker &&
-				board[2][0] === marker
-			) {
-				return [
-					[0, 2],
-					[1, 1],
-					[2, 0],
-				];
-			}
-
-			return null;
 		}
+
+		// Diagonals
+		if (
+			board[0][0] === marker &&
+			board[1][1] === marker &&
+			board[2][2] === marker
+		)
+			return [
+				[0, 0],
+				[1, 1],
+				[2, 2],
+			];
+		if (
+			board[0][2] === marker &&
+			board[1][1] === marker &&
+			board[2][0] === marker
+		)
+			return [
+				[0, 2],
+				[1, 1],
+				[2, 0],
+			];
+
+		return null;
 	};
 
 	const checkTie = (board) => board.flat().every((cell) => cell !== "");
@@ -151,7 +129,6 @@ const GameController = (function () {
 	};
 
 	const isOver = () => gameOver;
-
 	const getWinningCells = () => winningCells;
 
 	return {
@@ -165,17 +142,26 @@ const GameController = (function () {
 	};
 })();
 
+// ====================== Display Controller ======================
 const DisplayController = (function () {
 	const boardElement = document.getElementById("gameboard");
 	const messageElement = document.getElementById("message");
+	const startGameButton = document.getElementById("start-game");
 	const restartButton = document.getElementById("restart");
+	const formModal = document.getElementById("form-modal");
+	const closeModalButton = document.getElementById("close-modal");
+	const submitButton = document.getElementById("submit-form");
+
+	let currentPlayerNames = { playerX: "Player X", playerO: "Player O" };
+
+	// Initially disable board
+	boardElement.classList.add("inactive");
+	restartButton.disabled = true;
 
 	const renderBoard = () => {
 		boardElement.innerHTML = "";
 		const board = Gameboard.getBoard();
 		const winningCells = GameController.getWinningCells();
-
-		restartButton.disabled = !GameController.isOver();
 
 		board.forEach((row, rowIndex) => {
 			row.forEach((cell, colIndex) => {
@@ -192,9 +178,12 @@ const DisplayController = (function () {
 				}
 
 				cellElement.addEventListener("click", () => {
-					if (GameController.isOver()) return;
+					if (
+						GameController.isOver() ||
+						boardElement.classList.contains("inactive")
+					)
+						return;
 					GameController.playRound(rowIndex, colIndex);
-
 					renderBoard();
 					updateMessage();
 				});
@@ -208,14 +197,40 @@ const DisplayController = (function () {
 	};
 
 	restartButton.addEventListener("click", () => {
-		GameController.resetGame("Player X", "Player O");
+		GameController.resetGame(
+			currentPlayerNames.playerX,
+			currentPlayerNames.playerO
+		);
 		renderBoard();
 		updateMessage();
+	});
+
+	startGameButton.addEventListener("click", () => formModal.showModal());
+	closeModalButton.addEventListener("click", () => formModal.close());
+
+	submitButton.addEventListener("click", (e) => {
+		e.preventDefault();
+
+		const playerX = document.getElementById("x").value || "Player X";
+		const playerO = document.getElementById("o").value || "Player O";
+
+		currentPlayerNames.playerX = playerX;
+		currentPlayerNames.playerO = playerO;
+
+		GameController.initialize(playerX, playerO);
+
+		formModal.close();
+
+		boardElement.classList.remove("inactive");
+		restartButton.disabled = false;
+
+		DisplayController.renderBoard();
+		DisplayController.updateMessage();
 	});
 
 	return { renderBoard, updateMessage };
 })();
 
-GameController.initialize("Player X", "Player O");
+// ====================== Initial Render ======================
 DisplayController.renderBoard();
 DisplayController.updateMessage();
