@@ -1,0 +1,65 @@
+body {
+	font-family: "Indie Flower", cursive;
+	background-image: url("./assets/black-chalk.jpg");
+	color: white;
+	user-select: none;
+}
+
+h1 {
+	text-align: center;
+	font-size: 2.5rem;
+}
+
+#gameboard {
+	display: grid;
+	grid-template-columns: repeat(3, 100px);
+	grid-template-rows: repeat(3, 100px);
+	margin: 20px auto;
+	width: max-content;
+	border: 1px solid white;
+}
+
+.cell {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 2rem;
+	border: 1px solid white;
+	cursor: pointer;
+	font-weight: bold;
+	font-size: 5em;
+}
+
+.cell.X {
+	color: hsl(180, 75%, 60%);
+}
+
+.cell.O {
+	color: hsl(0, 75%, 60%);
+}
+
+.cell.winner {
+	background-color: hsla(0, 0%, 100%, 0.2);
+}
+
+#controls {
+	display: flex;
+	flex-direction: column-reverse;
+	align-items: center;
+	justify-content: center;
+}
+
+#restart {
+	font-family: inherit;
+	font-size: 1.5em;
+	cursor: pointer;
+	padding: 0.2em 0.5em;
+}
+
+#restart:disabled {
+	cursor: not-allowed;
+}
+
+#message {
+	font-size: 2em;
+}
